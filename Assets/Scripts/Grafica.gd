@@ -83,9 +83,15 @@ func _cargar_objetos():
 	label_player_2 = $Jugadores/J2
 	label_player_3 = $Jugadores/J3
 	label_player_4 = $Jugadores/J4
-	lineas_Array = [ linea, linea_2, linea_3, linea_4 ]
-	labels_Array = [ label_player_1, label_player_2, label_player_3, label_player_4 ]
-	colors_Array = [ Colors["verde_p"], Colors["rojo_p"], Colors["gris_p"], Colors["azul_p"] ]
+	lineas_Array = [ 
+		linea, linea_2, linea_3, linea_4 
+	]
+	labels_Array = [ 
+		label_player_1, label_player_2, label_player_3, label_player_4
+	]
+	colors_Array = [ 
+		Colors["verde_p"], Colors["rojo_p"], Colors["gris_p"], Colors["azul_p"]
+	]
 
 
 # al iniciar :V
@@ -95,10 +101,10 @@ func _ready() -> void:
 	# se hace la conectada a gui_input y si detecta algo
 	# manda los datos asignados en el .bind a la func
 	# _presionar_label
-	label_player_1.gui_input.connect(_presionar_label.bind(1,label_player_1))
-	label_player_2.gui_input.connect(_presionar_label.bind(2,label_player_2))
-	label_player_3.gui_input.connect(_presionar_label.bind(3,label_player_3))
-	label_player_4.gui_input.connect(_presionar_label.bind(4,label_player_4))
+	label_player_1.gui_input.connect(_presionar_label.bind( 1, label_player_1 ))
+	label_player_2.gui_input.connect(_presionar_label.bind( 2, label_player_2 ))
+	label_player_3.gui_input.connect(_presionar_label.bind( 3, label_player_3 ))
+	label_player_4.gui_input.connect(_presionar_label.bind( 4, label_player_4 ))
 
 
 # graficar un solo jugador
@@ -136,7 +142,7 @@ _x, # diccionario player_1
 _y = {}, # diccionario player_2
 _z = {}, # diccionario player_3
 _w = {}, # diccionario player_4
-_p = 0 # si se hace los puntos en la grafica o no
+_p = 1 # si se hace los puntos en la grafica o no
 ):
 # mostrar los labels importantes
 	_mostrar_ocultar_grafica(true)
@@ -321,11 +327,14 @@ func _grafica_logica_matematica(_x):
 			_vector2["valoresY"] = _Y.duplicate()
 
 		# normalizar los valores locales de 0 - 1
+		# ( coordenadas de los segmentos )
 		if _trayectoria == 0:
+			# recoje el ultimo dato de la lista
 			var _ultimo = _X[_X.size() - 1]
 			for e in _X.size():
 				_X[e] = float(_X[e]) / maxf(_ultimo, 1.0) * _tamaño_panel
 		else:
+			# recoje el ultimo dato de la lista
 			var _ultimo = _Y[_Y.size() - 1]
 			for e in _Y.size():
 				_Y[e] = float(_Y[e]) / maxf(_ultimo, 1.0) * _tamaño_panel
@@ -333,9 +342,30 @@ func _grafica_logica_matematica(_x):
 		# cambio para el siguiente segmento
 		_trayectoria += 1
 
+	# noramliza los valores de de 0 - 1
+	# ( crea las coordenas de click y segundos )
 	for u in range(_x["CPS"].size()):
+		# segundos ( o sea eje x )
+		# cada segundo ( 0 - X )  se divide al maximo del numero maximo de segundos
+		# si es menor a 1 sera 1
+		# ( n ) / ( maxf( S, 1.0 ) )
+
+		# modo 20 seg
+		# 2.0 / maxf( 20, 1.0 ) = 2.0 / 20.0 = 0.1
 		var X = float(u) / maxf(float(_seg), 1.0)
+
+		# clicks ( o sea eje y )
+		# cada click/s se divide al maximo del numero maximo de clicks
+		# si es menor a 1 sera 1
+		# ( n ) / ( maxf( C, 1.0 ) )
+
+		# modo 20 seg 
+		# numero X (clicks/s)
+		# ( 10 ) / maxf( 20, 1.0 ) = 10.0 / 20.0 = 0.5
 		var Y = float(_x["CPS"][u]) / maxf(float(_n), 1.0)
+
+		# cada repeticionse guarda las coordenadas XY en un vector2
+		# ( entonces seria ([x,y],[x,y],[x,y],[x,y],[x,y],[...]) )
 		_vector2["coordenadas"][u] = Vector2(X, Y)
 
 	# guarda las coordenadas de los segmetos normalizados en el diccionario.
@@ -467,66 +497,121 @@ _z = Vector2.ZERO # coordenadas
 		line_x.add_point(_z)
 
 
-
-func _dibujar_grafica(_vector2, _linea, _p = 0) -> void:
+# se dedica a:
+# mandar a crear los nodos segmentos
+# crea las coordenadas exactas y manda a linea adibujarlas
+# ademas dependiendo _p puede crear los puntos y ademas depues de mandar a crear los nodos
+# de segmento los posiciona en su lugar especifico dependiendo cuantos sean etc
+# y actualiza los richs de esos segmentos con los del diccionario dado
+func _dibujar_grafica(
+_vector2, # simplemente es para un diccionario. ( ver _grafica_logica_matematica() )
+_linea, # nodo que significa la linea
+_p = 1 # si habran puntos en la grafica ( 0 no, 1 si )
+) -> void:
+	# se guardan las coordenadas 
 	var _coordenadas = _vector2["coordenadas"]
 	var _segmento_x = _vector2["segmentoX"]
 	var _segmento_y = _vector2["segmentoY"]
 
+	# simplemente se saca el tamaño x del panel y luego su mitad de tamaño
 	var _tamaño_panel = panel.texture.get_size().x
 	var _mitad = _tamaño_panel / 2.0
 
-	_crear_segmentos_dinamicos(panel, _segmento_x.size(), _segmento_y.size())
-	_actualizar_visibilidad_segmentos(panel, _segmento_x.size(), _segmento_y.size())
+	# crear los segmentos.
+	_crear_segmentos_dinamicos(panel,_segmento_x.size(),_segmento_y.size())
 
+	# prepara la linea
 	_datos_linea(0, _linea)
 
+	# se calcula la posicion exacta donde la linea estara
 	for u in _coordenadas:
+		# se hagara una coordenada para formularla
 		var _coordenada = _coordenadas[u]
+
+	# hace la conversion de las coordenadas
 		var _posicion = Vector2(
-			(_coordenada.x * _tamaño_panel) - _mitad,
-			_mitad - (_coordenada.y * _tamaño_panel)
+			(
+				_coordenada.x * _tamaño_panel) - _mitad, # conversion x
+			_mitad - (_coordenada.y * _tamaño_panel) # conversion y
 		)
 
+		# se manda a dibujar la linea(s)
 		_datos_linea(1, _linea, _posicion)
 
-		if _p == 0:
+		# crear puntos
+		if _p == 1:
+			# crea un nodo Polygon2D nuevo
 			var _punto = Polygon2D.new()
+
+			# radio del circulo
 			var _radio = 6.0
+
+			# Array de coordenadas de vectices
 			var _vertices = PackedVector2Array()
+			var _numero_de_vertices := 32.0
 
-			for i in 16:
-				var _angulo = (TAU * i) / 16.0
-				_vertices.append(Vector2(cos(_angulo), sin(_angulo)) * _radio)
+			# se crean las coordenadas del circulo por trigonometria y radianes
+			for i in _numero_de_vertices:
+				var _angulo = (TAU * i) / _numero_de_vertices
+				_vertices.append(
+					Vector2(
+					cos(_angulo), # coordenada X
+					sin(_angulo)) # coordenada y
+					 * _radio # se multiplica el vector2 completo (X,Y)
+					)
 
+			# se hace que el poligono sea el Array anterior
 			_punto.polygon = _vertices
+
+			# se selecciona el color
 			_punto.color = Colors[Color_Point_Is]
+
+			# se coloca en la posicion ya normalizada
 			_punto.position = _posicion
+
+			# se hace que se pueda adaptar a la escala del panel
+			# aunque sea negativa y ademas se le da un limite de 0.001
 			_punto.scale = Vector2(
-				1.0 / maxf(absf(panel.scale.x), 0.001),
-				1.0 / maxf(absf(panel.scale.y), 0.001)
+				1.0 / maxf( absf(panel.scale.x), 0.001 ),
+				1.0 / maxf( absf(panel.scale.y), 0.001 )
 			)
+
+			# se crea el nodo hijo
 			panel.add_child(_punto)
 
+	# datos del panel ( escala X Y, ancho, alto, y sus mitades )
 	var _escala_x = maxf(absf(panel.scale.x), 0.001)
-	var _escala_y = maxf(absf(panel.scale.y), 0.001)
+	var _escala_y = maxf(absf(panel.scale.y),0.001)
 	var _ancho_real = _tamaño_panel * _escala_x
 	var _alto_real = _tamaño_panel * _escala_y
 	var _mitad_x = _ancho_real / 2.0
 	var _mitad_y = _alto_real / 2.0
 
+	# ya con los segmentos hechos ( en el principio)
+	# se posicionan en donde corresponde
+	# segmento y ( CLICK )
 	for u in range(_segmento_y.size()):
+		# nombre del segmento y
 		var _seg_y = panel.get_node("EJE Y/" + str(u))
+		# coordenada normalizada ( 0-1 )
 		var _valor = float(_segmento_y[u])
-		_seg_y.position.x = (((_valor * _ancho_real) - _mitad_x) / _escala_x)
+		_seg_y.position.x = (
+				( [_valor * _ancho_real] - _mitad_x) / _escala_x
+		)
 
+	# segemnto x ( SEG )
 	for u in range(_segmento_x.size()):
+		# nombre del segmento x
 		var _seg_x = panel.get_node("EJE X/" + str(u))
+		# coordenada normalizada ( 0-1 )
 		var _valor = float(_segmento_x[u])
-		_seg_x.position.y = ((_mitad_y - (_valor * _alto_real)) / _escala_y)
+		_seg_x.position.y = (
+				(_mitad_y - [_valor * _alto_real] ) / _escala_y
+		)
 
+	# actualizar los richs de los segmentos con los datos ya calculados
+	# de _grafica_logica_matematica
 	_actualizar_richs_segmentos(panel, _vector2)
-
 
 
 func _crear_segmentos_dinamicos(_panel, _cantidad_x, _cantidad_y):
@@ -564,12 +649,6 @@ func _crear_segmentos_dinamicos(_panel, _cantidad_x, _cantidad_y):
 			_nuevo.name = str(i)
 			_eje_y.add_child(_nuevo)
 
-
-
-func _actualizar_visibilidad_segmentos(_panel, _cantidad_x, _cantidad_y):
-	var _eje_x = _panel.get_node("EJE X")
-	var _eje_y = _panel.get_node("EJE Y")
-
 	for _hijo in _eje_x.get_children():
 		if _hijo.name.is_valid_int():
 			_hijo.visible = int(_hijo.name) <= _cantidad_x
@@ -577,7 +656,6 @@ func _actualizar_visibilidad_segmentos(_panel, _cantidad_x, _cantidad_y):
 	for _hijo in _eje_y.get_children():
 		if _hijo.name.is_valid_int():
 			_hijo.visible = int(_hijo.name) <= _cantidad_y
-
 
 
 func _actualizar_richs_segmentos(_panel, _vector2):

@@ -21,18 +21,19 @@ func _datos(_player: int,_a: Dictionary,_b: Dictionary,_c: Dictionary,_d: Dictio
 	match _player:
 		0:
 			_x = 1
-			_y = 0
+			_y = 1
 		1:
 			_x = 2
-			_y = 0
+			_y = 1
 		2:
 			_x = 2
-			_y = 0
+			_y = 1
 		3:
 			_x = 3
-			_y = 1
+			_y = 0
 		4:
 			_x = 4
+			_y = 0
 	panel._Grafica_Comparativa(_x,_a,_b,_c,_d,_y)
 	$Anima.play("aparecer")
 	_centrar_panel()

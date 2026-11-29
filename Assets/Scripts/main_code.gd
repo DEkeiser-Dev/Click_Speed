@@ -1890,7 +1890,7 @@ func _cadena_estadistica(_play,_se,_nom):
 			XDIC[_nom]["datos_" + _se],
 			XDIC[_nom]["datos_" + _se + "_j2"],
 			XDIC[_nom]["datos_" + _se + "_j3"],
-			"",1
+			"",0
 			)
 	elif _play == 4:
 		panel_xd._Grafica_Comparativa(
@@ -1899,7 +1899,7 @@ func _cadena_estadistica(_play,_se,_nom):
 			XDIC[_nom]["datos_" + _se + "_j2"],
 			XDIC[_nom]["datos_" + _se + "_j3"],
 			XDIC[_nom]["datos_" + _se + "_j4"],
-			1
+			0
 			)
 	return (_emcabezado + _a + _b + _c + _d)
 
