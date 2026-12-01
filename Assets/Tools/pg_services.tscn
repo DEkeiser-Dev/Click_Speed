@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://i88vfl538r0v"]
 
-[ext_resource type="Script" uid="uid://cbuiqeecwtrwp" path="res://Assets/Tools/PlayGameServices.gd" id="1_i3ent"]
+[ext_resource type="Script" uid="uid://cbuiqeecwtrwp" path="res://Assets/Tools/pg_services.gd" id="1_i3ent"]
 [ext_resource type="Script" uid="uid://01hrhjetlhpg" path="res://addons/GodotPlayGameServices/scripts/sign_in/sign_in_client.gd" id="2_a12cg"]
 [ext_resource type="Script" uid="uid://bmu0lhqm0aump" path="res://addons/GodotPlayGameServices/scripts/achievements/achievements_client.gd" id="3_obyv2"]
 [ext_resource type="Script" uid="uid://b6yxjjw65ha01" path="res://addons/GodotPlayGameServices/scripts/leaderboards/leaderboards_client.gd" id="4_ljfqd"]

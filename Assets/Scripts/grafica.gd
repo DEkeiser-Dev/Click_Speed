@@ -1,7 +1,27 @@
 extends Sprite2D
 
+## ESTE SCRIPT SE DEDICA A:
+## CREAR TODA LA GRAFICA DE MANERA LOGICA, CON LOS DATOS DADOS DEL USUARIO
+## EL SCRIPT LO TRANSFORMA EN UN LECTURA PARA CREAR SEGMENTOS Y RICH ( TEXTO )
+## USA ESOS DATOS PARA SABER CUANTOS RICH Y CUANTOS SEGMENTOS HACER Y COMO POSICIONAR
+## LA LINEA QUE REPRESENTA A EL/LOS JUGADOR(ES) ADEMAS DE TENER IMPLEMENTADO QUE CUANDO
+## LE DES CLICK A UN LABEL DE UN JUGADOR SE ESPECIFIQUE LA LINEA QUE REPRESENTA
+## ADEMAS ESTE SCRIPT PRESENTA TENER 2 TIPOS DE SCRIPT BASE, EL GRAFICA_COMPARATIVA ( DE 1-4 JUGADORES Y SI HABRAN PUNTOS )
+## O LA SIMPLE GRAFICA ( UN SOLO JUGADOR ESPECIFICO )
+## Y PUES OBVIAMENTE SE USA MUCHO INGENIO PARA CONVERTIR LOS DATOS EN COORDENADAS EN EL ESPACIO DEL PANEL
+
 # variable que apuntara al panel
 var panel
+
+# variable panel ( de todo tipo la vdd )
+var escala_x
+var escala_y
+var tamaño_panel
+var mitad
+var ancho_real
+var alto_real
+var mitad_x
+var mitad_y
 
 # datos importantes para la grafica
 # ( en su mayoria son labels )
@@ -69,6 +89,14 @@ var Color_Point_Is = "verde_p"
 # cargar los objetos en variables.
 func _cargar_objetos():
 	panel = self
+	escala_x = maxf(absf(panel.scale.x), 0.001)
+	escala_y = maxf(absf(panel.scale.y), 0.001)
+	tamaño_panel = panel.texture.get_size().x
+	mitad = tamaño_panel / 2.0
+	ancho_real = tamaño_panel * escala_x
+	alto_real = tamaño_panel * escala_y
+	mitad_x = ancho_real / 2.0
+	mitad_y = alto_real / 2.0
 	eje_x = $"EJE X"
 	eje_y = $"EJE Y"
 	cps = $cps
@@ -92,7 +120,6 @@ func _cargar_objetos():
 	colors_Array = [ 
 		Colors["verde_p"], Colors["rojo_p"], Colors["gris_p"], Colors["azul_p"]
 	]
-
 
 # al iniciar :V
 func _ready() -> void:
@@ -215,10 +242,10 @@ _w  # diccionario player_4
 	# encargada de guaradar el "M_Clicks" mas grande
 	var _peak = 0
 
- # limitar los valores de (1-4)
+# limitar los valores de (1-4)
 	_players = clampi(_players, 1, 4)
 
- # asignar los valores de los diccionarios en el Array de diccionarios 
+# asignar los valores de los diccionarios en el Array de diccionarios 
 # que representan los jugadores
 	players[0] = _x
 	players[1] = _y
@@ -309,7 +336,7 @@ func _grafica_logica_matematica(_x):
 		"valoresY": {} # lista de coordenadas de segmeto Y original
 	}
 
- # valor especializado para los 2 segmentos
+# valor especializado para los 2 segmentos
 	var _trayectoria = 0
 
 # 2 vueltas para los 2 segmentos
@@ -391,31 +418,30 @@ _c = 0 # cantidad
 	var _x = 1 # metodo
 	var _list = {} # listado de coordenadas
 	# si cantidad esta de 1 - 10
-	if _c < 11:
+	if _c < 10:
 		# si la cantidad es mayor a 3
 		if _c > 3:
-			@warning_ignore("integer_division")
-			# modo sera igual a la divicion de la cantidad si _c % 1
-			# de lo contrario 0
-			_x = _c / 2 if _c % 1 else 0
+			if _c % 4 == 0:
+				_x = 4
+			elif not _c % 3 == 0:
+				@warning_ignore("integer_division")
+				# modo sera igual a la divicion de la cantidad si _c % 1
+				# de lo contrario 0
+				_x = _c / 2 if _c % 1 else 0
+			else:
+				_x = 3
 		else:
 			# modo es igual a cantidad
 			_x = _c
 	else:
-		# ramdom de 0.0 a 1.0
-		var _ramdom = randf_range(0.0,1.0)
-		# _c es multiplo de 3 y tambien de 5
-		if _c % 3 == 0 and _c % 5 == 0:
-			# 3 26% 5 74%
-			_x = 3 if _ramdom < 0.26 else 5
-		# _c es multiplo de 5
-		elif _c % 5 == 0:
-			_x = 5
-		# _c es multiplo de 3
-		elif _c % 3 == 0:
-			_x = 3
+		# si no es multiplo de 3
+		if not _c % 3 == 0:
+			# _c es multiplo de 5 es 5, si no 4
+			_x = 5 if _c % 5 == 0 else 4
+		# entonces es multiplo de 3
 		else:
-			_x = 4
+			# _c es multiplo de 5 es 5, si no 3
+			_x = 5 if _c % 5 == 0 else 3
 
 # formar las listas
 	match _x:
@@ -513,12 +539,8 @@ _p = 1 # si habran puntos en la grafica ( 0 no, 1 si )
 	var _segmento_x = _vector2["segmentoX"]
 	var _segmento_y = _vector2["segmentoY"]
 
-	# simplemente se saca el tamaño x del panel y luego su mitad de tamaño
-	var _tamaño_panel = panel.texture.get_size().x
-	var _mitad = _tamaño_panel / 2.0
-
 	# crear los segmentos.
-	_crear_segmentos_dinamicos(panel,_segmento_x.size(),_segmento_y.size())
+	_crear_segmentos_dinamicos(_segmento_x.size(),_segmento_y.size())
 
 	# prepara la linea
 	_datos_linea(0, _linea)
@@ -531,8 +553,8 @@ _p = 1 # si habran puntos en la grafica ( 0 no, 1 si )
 	# hace la conversion de las coordenadas
 		var _posicion = Vector2(
 			(
-				_coordenada.x * _tamaño_panel) - _mitad, # conversion x
-			_mitad - (_coordenada.y * _tamaño_panel) # conversion y
+				_coordenada.x * tamaño_panel) - mitad, # conversion x
+			mitad - (_coordenada.y * tamaño_panel) # conversion y
 		)
 
 		# se manda a dibujar la linea(s)
@@ -579,14 +601,6 @@ _p = 1 # si habran puntos en la grafica ( 0 no, 1 si )
 			# se crea el nodo hijo
 			panel.add_child(_punto)
 
-	# datos del panel ( escala X Y, ancho, alto, y sus mitades )
-	var _escala_x = maxf(absf(panel.scale.x), 0.001)
-	var _escala_y = maxf(absf(panel.scale.y),0.001)
-	var _ancho_real = _tamaño_panel * _escala_x
-	var _alto_real = _tamaño_panel * _escala_y
-	var _mitad_x = _ancho_real / 2.0
-	var _mitad_y = _alto_real / 2.0
-
 	# ya con los segmentos hechos ( en el principio)
 	# se posicionan en donde corresponde
 	# segmento y ( CLICK )
@@ -596,7 +610,7 @@ _p = 1 # si habran puntos en la grafica ( 0 no, 1 si )
 		# coordenada normalizada ( 0-1 )
 		var _valor = float(_segmento_y[u])
 		_seg_y.position.x = (
-				( [_valor * _ancho_real] - _mitad_x) / _escala_x
+				( (_valor * ancho_real) - mitad_x) / escala_x
 		)
 
 	# segemnto x ( SEG )
@@ -606,126 +620,148 @@ _p = 1 # si habran puntos en la grafica ( 0 no, 1 si )
 		# coordenada normalizada ( 0-1 )
 		var _valor = float(_segmento_x[u])
 		_seg_x.position.y = (
-				(_mitad_y - [_valor * _alto_real] ) / _escala_y
+				(mitad_y - (_valor * alto_real) ) / escala_y
 		)
 
 	# actualizar los richs de los segmentos con los datos ya calculados
 	# de _grafica_logica_matematica
-	_actualizar_richs_segmentos(panel, _vector2)
+	_actualizar_richs_segmentos(_vector2)
 
 
-func _crear_segmentos_dinamicos(_panel, _cantidad_x, _cantidad_y):
-	var _eje_x = _panel.get_node("EJE X")
-	var _eje_y = _panel.get_node("EJE Y")
+func _crear_segmentos_dinamicos(
+_cantidad_x,
+_cantidad_y
+):
+	# datos importantes de los segmentos
+	var _plantilla_x = eje_x.get_node("1")
+	var _plantilla_y = eje_y.get_node("1")
 
-	for _hijo in _eje_x.get_children():
+	# la logica de verdad
+	_logica_de_los_segmentos(eje_x,_cantidad_x,_plantilla_x)
+	_logica_de_los_segmentos(eje_y,_cantidad_y,_plantilla_y)
+
+
+func _logica_de_los_segmentos(
+_eje, # usa el nodo eje x o eje y
+_cantidad, # Array del diccinario normalizado
+_plantilla # nodo base el cual se duplicara ( por algo es plantilla)
+):
+	# ( limpia lo que dejo la grafica anterior )
+	# hace las vueltas con cada hijo
+	for _hijo in _eje.get_children():
+		# si el hijo en su nombre es valido un entero y no es de nombre "1"
 		if _hijo.name.is_valid_int() and _hijo.name != "1":
-			_eje_x.remove_child(_hijo)
-			_hijo.free()
+			_eje.remove_child(_hijo) # se borra 
+			_hijo.free() # se libera
+		# si el nombre del hijo empieza con "o_" y el nombre del hijo es distinto a "o_1"
 		elif _hijo.name.begins_with("o_") and _hijo.name != "o_1":
-			_eje_x.remove_child(_hijo)
-			_hijo.free()
+			_eje.remove_child(_hijo) # se borra 
+			_hijo.free() # se libera
 
-	for _hijo in _eje_y.get_children():
-		if _hijo.name.is_valid_int() and _hijo.name != "1":
-			_eje_y.remove_child(_hijo)
-			_hijo.free()
-		elif _hijo.name.begins_with("o_") and _hijo.name != "o_1":
-			_eje_y.remove_child(_hijo)
-			_hijo.free()
-
-	var _plantilla_x = _eje_x.get_node("1")
-	var _plantilla_y = _eje_y.get_node("1")
-
-	for i in range(_cantidad_x + 1):
-		if not _eje_x.has_node(str(i)):
-			var _nuevo = _plantilla_x.duplicate()
+	# se hace la vuelta a los datos que sea de 1-x en vez de 0-x
+	for i in range(_cantidad + 1):
+		# si eje no tiene el nodo (i)
+		if not _eje.has_node(str(i)):
+			# se duplica el nodo ( se hace un nodo igual al que es la plantilla)
+			var _nuevo = _plantilla.duplicate()
+			# cambia el nombre
 			_nuevo.name = str(i)
-			_eje_x.add_child(_nuevo)
+			# lo añade de hijo
+			_eje.add_child(_nuevo)
 
-	for i in range(_cantidad_y + 1):
-		if not _eje_y.has_node(str(i)):
-			var _nuevo = _plantilla_y.duplicate()
-			_nuevo.name = str(i)
-			_eje_y.add_child(_nuevo)
-
-	for _hijo in _eje_x.get_children():
+	# hace las vueltas con cada hijo
+	for _hijo in _eje.get_children():
+		# si el nombre del hijo es un entero valido
 		if _hijo.name.is_valid_int():
-			_hijo.visible = int(_hijo.name) <= _cantidad_x
-
-	for _hijo in _eje_y.get_children():
-		if _hijo.name.is_valid_int():
-			_hijo.visible = int(_hijo.name) <= _cantidad_y
+			# si el nombre del hijo al pasarlo a int es menor o igual a _cantidad
+			# sera true, de lo contrario false
+			_hijo.visible = int(_hijo.name) <= _cantidad
 
 
-func _actualizar_richs_segmentos(_panel, _vector2):
+# encargado de la creacion de los demas richs y la actualizacion
+# y ubica los richs en los segmentos creados
+func _actualizar_richs_segmentos(
+_vector2 # diccionario ya reformado y eso
+):
+	# variables del diccionario
 	var _segmento_x = _vector2["segmentoX"]
 	var _segmento_y = _vector2["segmentoY"]
 	var _valores_x = _vector2["valoresX"]
 	var _valores_y = _vector2["valoresY"]
 
-	var _escala_x = maxf(absf(_panel.scale.x), 0.001)
-	var _escala_y = maxf(absf(_panel.scale.y), 0.001)
-	var _tamaño_panel = _panel.texture.get_size().x
-	var _ancho_real = _tamaño_panel * _escala_x
-	var _alto_real = _tamaño_panel * _escala_y
-	var _mitad_x = _ancho_real / 2.0
-	var _mitad_y = _alto_real / 2.0
+	# datos importantes para los segmentos y las etiquetas ( richs )
+	var _plantilla_y = eje_y.get_node("o_1")
+	var _plantilla_x = eje_x.get_node("o_1")
 
-	var _eje_y = _panel.get_node("EJE Y")
-	var _eje_x = _panel.get_node("EJE X")
-	var _plantilla_y = _eje_y.get_node("o_1")
-	var _plantilla_x = _eje_x.get_node("o_1")
-
-	for _hijo in _eje_y.get_children():
+	# si el hijo de los ejes es distinto a "o_1" se borra
+	# ( ideal para tener solo una copia y para quitar los otros segmentos
+	# de graficas anteriores )
+	for _hijo in eje_y.get_children():
 		if _hijo.name.begins_with("o_") and _hijo.name != "o_1":
-			_eje_y.remove_child(_hijo)
-			_hijo.free()
+			eje_y.remove_child(_hijo) # borrar
+			_hijo.free() # libera
 
-	for _hijo in _eje_x.get_children():
+	for _hijo in eje_x.get_children():
 		if _hijo.name.begins_with("o_") and _hijo.name != "o_1":
-			_eje_x.remove_child(_hijo)
-			_hijo.free()
+			eje_x.remove_child(_hijo) # borrar
+			_hijo.free() # libera
 
-	for u in range(_segmento_y.size()):
-		var _nombre = "o_" + str(u)
-		var _rich
+	# rich de segmentos de Y ( click )
+	_creacion_rich(_segmento_y,_plantilla_y,eje_y,_valores_y,0)
 
-		if _nombre == "o_1":
-			_rich = _plantilla_y
-		else:
-			_rich = _plantilla_y.duplicate()
-			_rich.name = _nombre
-			_eje_y.add_child(_rich)
+	# rich de segmento de X ( seg )
+	_creacion_rich(_segmento_x,_plantilla_x,eje_x,_valores_x,1)
 
-		var _valor = float(_segmento_y[u])
-		_rich.text = str(_valores_y[u])
-		_rich.position.x = ((_valor * _ancho_real) - _mitad_x) / _escala_x - 4.0
-		_rich.visible = true
-
-	for u in range(_segmento_x.size()):
-		var _nombre = "o_" + str(u)
-		var _rich
-
-		if _nombre == "o_1":
-			_rich = _plantilla_x
-		else:
-			_rich = _plantilla_x.duplicate()
-			_rich.name = _nombre
-			_eje_x.add_child(_rich)
-
-		var _valor = float(_segmento_x[u])
-		_rich.text = str(_valores_x[u])
-		_rich.position.y = (_mitad_y - (_valor * _alto_real)) / _escala_y - 5.0
-		_rich.visible = true
-
-	for _eje in [_eje_x, _eje_y]:
+	# crea 2 vueltas para cada eje
+	for _eje in [eje_x, eje_y]:
+		# accede a los hijos del eje
 		for _hijo in _eje.get_children():
+			# si el hijo en su nombre no es un entero continua
 			if not _hijo.name.is_valid_int():
 				continue
-
+			
+			# devuelve el nodo si lo encontro de lo contrario null
 			var _label = _eje.get_node_or_null("o_" + _hijo.name)
+			# el hijo sera visible si se cumple lo que se dice
+			# si es distinto a null y el label este visible
+			# ( si uno es falso sera igual a false, si todos son 
+			# verdaderos sera verdad (true) )
 			_hijo.visible = _label != null and _label.visible
+
+
+# logica/ plantilla de creacion de los textos de los
+# segmentos de x y
+func _creacion_rich(
+_segmento, # valor del dic normalizado
+_plantilla, # hijo original que van a copiar xd
+_eje, # nodo que sera el padre
+_valores, # valor del dic no normalizado
+_x_y # ( 0 es x, 1 es y )
+):
+	for u in range(_segmento.size()):
+		# crea nombre de etiqueta
+		var _nombre = "o_" + str(u)
+		var _rich # representacion de los richs
+
+		# si es el original que sea igual a la plantilla
+		if _nombre == "o_1":
+			_rich = _plantilla
+		# de lo contrario el rich sera igual a la duplicacion de la plantilla
+		# le coloca el nombre que tendra y lo añade de hijo
+		else:
+			_rich = _plantilla.duplicate()
+			_rich.name = _nombre
+			_eje.add_child(_rich)
+
+		# le coloca el texto al nuevo rich y le coloca la posicion ( y o x )
+		# la visibilidad sera visible
+		var _valor = float(_segmento[u])
+		_rich.text = str(_valores[u])
+		if _x_y == 0:
+			_rich.position.x = ((_valor * ancho_real) - mitad_x) / escala_x - 4.0
+		else:
+			_rich.position.y = (mitad_y - (_valor * alto_real)) / escala_y - 5.0
+		_rich.visible = true
 
 
 # func para eliminar los puntos de la grafica

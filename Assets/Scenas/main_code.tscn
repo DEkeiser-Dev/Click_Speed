@@ -39,7 +39,7 @@
 [ext_resource type="Texture2D" uid="uid://k771x7yi6nah" path="res://Assets/Arte2d/opciones/opciones_cuadrado/casa_normal.svg" id="29_364dt"]
 [ext_resource type="Texture2D" uid="uid://f1yr1i7scc7s" path="res://Assets/Arte2d/Dev/devicon.png" id="31_8yer3"]
 [ext_resource type="Texture2D" uid="uid://ddbjuued7782k" path="res://Assets/Arte2d/opciones/opciones_cuadrado/tienda.svg" id="31_h0h6r"]
-[ext_resource type="Script" uid="uid://xb0qeqt5wb13" path="res://Assets/Scripts/mirandaYT.gd" id="34_kmjfm"]
+[ext_resource type="Script" uid="uid://xb0qeqt5wb13" path="res://Assets/Scripts/carga_links.gd" id="34_kmjfm"]
 [ext_resource type="Texture2D" uid="uid://d2elpyrlo0cvx" path="res://Assets/Arte2d/botones/Boton_Click/boton.svg" id="35_dof4d"]
 
 [sub_resource type="Animation" id="Animation_pjjqg"]

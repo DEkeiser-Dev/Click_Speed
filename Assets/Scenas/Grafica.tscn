@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ccdv5p4wa7qcq"]
 
 [ext_resource type="Texture2D" uid="uid://cc4op264njk31" path="res://Assets/Arte2d/fondo/Fondo_Grafica.png" id="1_ubcjm"]
-[ext_resource type="Script" uid="uid://cp2twtigfknso" path="res://Assets/Scripts/Grafica.gd" id="2_oj3wf"]
+[ext_resource type="Script" uid="uid://cp2twtigfknso" path="res://Assets/Scripts/grafica.gd" id="2_oj3wf"]
 [ext_resource type="Texture2D" uid="uid://gfgp5gl7c4pp" path="res://Assets/Arte2d/Icon.frames/frame00012-00000.png" id="2_ubcjm"]
 [ext_resource type="FontFile" uid="uid://c3ujqqlc7xo2" path="res://Assets/Fuente/Super Starfish.ttf" id="4_elrc1"]
 
