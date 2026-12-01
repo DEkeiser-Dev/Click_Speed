@@ -736,7 +736,7 @@ _segmento, # valor del dic normalizado
 _plantilla, # hijo original que van a copiar xd
 _eje, # nodo que sera el padre
 _valores, # valor del dic no normalizado
-_x_y # ( 0 es x, 1 es y )
+_x_y # ( 1 es x, 0 es y )
 ):
 	for u in range(_segmento.size()):
 		# crea nombre de etiqueta

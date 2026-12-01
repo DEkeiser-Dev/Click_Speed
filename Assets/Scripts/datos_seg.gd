@@ -1,4 +1,5 @@
 extends Control
+
 @export var NUM: String
 @export var TIPO: String = "sec"
 

@@ -30,6 +30,7 @@ func _carga_de_objetos():
 	menu_panel = $"../Botones_ocultar desafio/paneles"
 
 
+# pues inicia :V
 func _ready() -> void:
 	_carga_de_objetos()
 
