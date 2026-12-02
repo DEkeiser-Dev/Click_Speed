@@ -19,6 +19,7 @@ var velocidad := 5.0
 # idioma
 var columna := 0
 
+
 func _ready():
 	cargar()
 
@@ -73,6 +74,7 @@ func _ready():
 			tamano # tamaño de la fuente
 		).x
 
+
 # despues de haber cargado los datos ( idioma ) se compara el numero y retorna
 # el nombre del idioma para poder hacer una traduccion correcta 
 # ( por medio de la columna del csv)
@@ -97,6 +99,7 @@ func _columnas() -> String:
 			return "KOR"
 		_:
 			return "ESP"
+
 
 ## ANIMACION / ( ACTUALIZACION ) DE LA ONDA
 func _process(delta):

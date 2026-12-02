@@ -1531,7 +1531,7 @@ func guardar_datos_para_grafica(_a):
 		_verificador4 = 0
 
 func _corrector_grafica(
-	_a: Dictionary, # diccionario
+_a: Dictionary, # diccionario
 ) -> void:
 	var _diferencia_0 = (max_segundos + 1) - _a["CPS"].size()
 
@@ -1746,7 +1746,7 @@ func _cuando_el_mejor_cps_es_mayor(_a):
 	if bucle_desafio == 1:
 		record_bucle = 1
 
-#TODO LA LOGICA PRINCIPAL DE ESTADISTICAS
+#TODA LA LOGICA PRINCIPAL DE ESTADISTICAS
 #logita para saber q hacen los botones de estadisticas de las opciones.
 func _para_estadisticas_opciones():
 	a_click.play()

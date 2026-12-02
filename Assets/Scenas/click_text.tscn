@@ -3,7 +3,7 @@
 [ext_resource type="FontFile" uid="uid://c3ujqqlc7xo2" path="res://Assets/Fuente/Super Starfish.ttf" id="1_o6lrd"]
 [ext_resource type="Script" uid="uid://enfgqtd15wpq" path="res://Assets/Scripts/click_text.gd" id="2_3ffnc"]
 
-[node name="ClickText" type="Label" unique_id=1919216058]
+[node name="ClickTextNegro" type="Label" unique_id=1919216058]
 self_modulate = Color(0, 0, 0, 1)
 anchors_preset = 15
 anchor_right = 1.0
@@ -18,7 +18,7 @@ script = ExtResource("2_3ffnc")
 altura = 150.0
 duracion = 0.9
 
-[node name="Label" type="Label" parent="." unique_id=1875037749]
+[node name="ClickText" type="Label" parent="." unique_id=1875037749]
 layout_mode = 0
 offset_left = 124.0
 offset_top = -5.0

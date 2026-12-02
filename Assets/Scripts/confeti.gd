@@ -34,7 +34,7 @@ func _carga_de_objetos():
 # animacion global 
 	animacion_confeti = $"../Ani_Confeti_Aparicion"
 
-
+# pues inicia :V
 func _ready() -> void:
 	_carga_de_objetos()
 	_confeti()

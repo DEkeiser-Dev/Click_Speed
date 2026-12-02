@@ -628,9 +628,10 @@ _p = 1 # si habran puntos en la grafica ( 0 no, 1 si )
 	_actualizar_richs_segmentos(_vector2)
 
 
+# manda a hacer los segmentos :D
 func _crear_segmentos_dinamicos(
-_cantidad_x,
-_cantidad_y
+_cantidad_x, # cantidad segmentos x
+_cantidad_y # cantidad segmentos y
 ):
 	# datos importantes de los segmentos
 	var _plantilla_x = eje_x.get_node("1")

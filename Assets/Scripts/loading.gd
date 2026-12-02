@@ -6,6 +6,7 @@ extends Node2D
 ## ( SONIDO, CARGA DE ADMOB(BANNER) T CARGA LOS INTERSTICIALES
 ## Y PLAYGAMESERVICES Y IDA A LA SCENA MAIN )
 
+# pues inicia :V
 func _ready() -> void:
 # iniciar PlayGameServices (Seleccion de cuenta o Bienvenida de usuario)
 	if OS.get_name() == "Android":
@@ -27,7 +28,6 @@ func _ready() -> void:
 # esperar 5.5 segundos para iniciar la animacion de desaparecer
 	await get_tree().create_timer(5.5).timeout
 	$"Morado(702fff)/Anim_Desaparecer".play("Desaparecer")
-
 
 # esperar 1 segundo para ir a la siguiente escena ( la princial )
 	await get_tree().create_timer(1).timeout
